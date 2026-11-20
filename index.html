@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SimuOTDR</title>
+    <meta name="description" content="Réflectomètre optique (OTDR) virtuel pour apprendre à lire et mesurer une trace de fibre optique (Bac Pro CIEL)." />
+    <meta name="theme-color" content="#1d3f8e" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <header class="entete">
+      <h1>SimuOTDR</h1>
+      <p>Réflectomètre optique virtuel : lire une trace, mesurer des distances (curseurs C et D) et des pertes (curseurs A et B)</p>
+    </header>
+
+    <main class="page">
+      <!-- ============================================================ Appareil -->
+      <section class="zone-appareil" aria-label="Réflectomètre optique">
+        <div class="echelle" id="echelle">
+          <div class="appareil" id="appareil">
+            <div class="pare-choc gauche"></div>
+            <div class="pare-choc droite"></div>
+
+            <div class="bandeau">
+              <div class="marque"><span class="losange">◆</span> SimuOTDR <small>modèle pédagogique</small></div>
+              <div class="sous-marque">RÉFLECTOMÈTRE OPTIQUE TEMPOREL</div>
+              <div class="port-optique" title="Port optique : la bobine amorce est raccordée ici">
+                <span class="cordon"></span>
+                <span class="douille"></span>
+                PORT OPTIQUE
+              </div>
+            </div>
+
+            <div class="face">
+              <div class="ecran-cadre">
+                <canvas id="ecran" width="800" height="600" role="img" aria-label="Écran de l'OTDR : trace, curseurs et mesures"></canvas>
+              </div>
+
+              <div class="touches-f">
+                <button type="button" class="tf" id="tMenu" style="top: 14px" title="Aide">MENU</button>
+                <button type="button" class="tf" data-f="0" style="top: 67px">F1</button>
+                <button type="button" class="tf" data-f="1" style="top: 130px">F2</button>
+                <button type="button" class="tf" data-f="2" style="top: 193px">F3</button>
+                <button type="button" class="tf" data-f="3" style="top: 256px">F4</button>
+                <button type="button" class="tf" data-f="4" style="top: 319px">F5</button>
+                <button type="button" class="tf" id="tEsc" style="top: 420px" title="Arrêter l'acquisition">ESC</button>
+                <button type="button" class="tf" id="tFile" style="top: 476px" title="Enregistrer l'écran en image PNG">FILE</button>
+              </div>
+
+              <div class="commandes">
+                <div class="molette-zone">
+                  <div class="molette" id="molette" role="slider" tabindex="0" aria-label="Molette : déplace le curseur actif" aria-valuetext="">
+                    <div class="molette-face" id="moletteFace"><span class="creux"></span></div>
+                  </div>
+                </div>
+                <div class="rangee">
+                  <button type="button" class="tb bleu" id="tZoomMoins" title="Dézoomer (touche −)">ZOOM −</button>
+                  <button type="button" class="tb bleu" id="tZoomPlus" title="Zoomer autour du curseur actif (touche +)">ZOOM +</button>
+                </div>
+                <button type="button" class="tb bleu large" id="tScale" title="Axes concernés par le zoom : H+V, H seul ou V seul">SCALE</button>
+                <div class="pave">
+                  <button type="button" class="fleche haut" id="tHaut" aria-label="Monter la vue d'une division">▲</button>
+                  <button type="button" class="fleche bas" id="tBas" aria-label="Descendre la vue d'une division">▼</button>
+                  <button type="button" class="fleche gauche" id="tGauche" aria-label="Curseur vers la gauche (grand pas)">◀</button>
+                  <button type="button" class="fleche droite" id="tDroite" aria-label="Curseur vers la droite (grand pas)">▶</button>
+                  <button type="button" class="enter" id="tEnter" title="Curseur suivant">ENTER</button>
+                </div>
+                <button type="button" class="tb bleu large" id="tSetup" title="Réglages de l'acquisition">SETUP</button>
+                <div class="rangee">
+                  <button type="button" class="tb clair" id="tReel" title="Mesure en temps réel (trace bruitée rafraîchie en continu)">REAL<br />TIME</button>
+                  <button type="button" class="tb clair" id="tAvg" title="Lancer une mesure moyennée">AVG</button>
+                </div>
+                <button type="button" class="marche" id="tMarche" aria-label="Marche / arrêt de l'écran"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M6.6 6.8a8 8 0 1 0 10.8 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="aide-rapide">
+          <b>Molette</b> (glisser en tournant, ou roulette de la souris sur l'écran) : déplace le curseur actif ·
+          <b>F1–F4</b> ou <b>ENTER</b> : choisir le curseur · <b>ZOOM ±</b> : zoom autour du curseur ·
+          <b>F5</b> : vue complète · <b>▲▼</b> : décaler la vue · glisser sur l'écran : déplacer un curseur ou la vue.
+          Clavier : ← → (Maj = fin), + −, Entrée, A B C D, Origine.
+        </p>
+      </section>
+
+      <!-- ============================================================ Panneaux -->
+      <aside class="panneaux">
+        <section class="panneau">
+          <h2>Bibliothèque de liaisons</h2>
+          <select id="choixScenario" aria-label="Liaison à mesurer"></select>
+          <button type="button" id="nouvelle" class="btn" hidden>Nouvelle liaison</button>
+          <p id="description" class="description"></p>
+          <p class="fibre-info" id="fibreInfo"></p>
+          <canvas id="schema" class="schema" aria-label="Schéma de la liaison"></canvas>
+          <div class="sens" id="sensZone">
+            <span>Sens de mesure :</span>
+            <label><input type="radio" name="sens" value="direct" checked /> origine → extrémité</label>
+            <label><input type="radio" name="sens" value="inverse" /> extrémité → origine</label>
+          </div>
+        </section>
+
+        <section class="panneau" id="pReglages">
+          <h2>Réglages de l'acquisition (SETUP)</h2>
+          <div class="reglages">
+            <label>Longueur d'onde <select id="rLambda"></select></label>
+            <label>Largeur d'impulsion <select id="rImpulsion"></select></label>
+            <label>Portée (distance) <select id="rPortee"></select></label>
+            <label>Temps de moyennage <select id="rMoyennage"></select></label>
+            <label class="ior">Indice de groupe (IOR)
+              <span><input type="text" id="rIor" inputmode="decimal" size="8" /> <button type="button" class="btn petit" id="iorFibre" title="Remettre l'indice de la fibre">fibre</button></span>
+            </label>
+          </div>
+          <p class="info-reglages" id="infoReglages"></p>
+          <button type="button" class="btn principal" id="mesurer">▶ Lancer la mesure (AVG)</button>
+        </section>
+
+        <section class="panneau">
+          <h2>Exercice</h2>
+          <p class="discret">Mesurez sur la trace puis saisissez vos résultats (virgule acceptée).</p>
+          <ol class="questions" id="questions"></ol>
+          <div class="rangee-btn">
+            <button type="button" class="btn" id="verifier">Vérifier mes réponses</button>
+            <span id="score" class="score"></span>
+          </div>
+        </section>
+
+        <section class="panneau" id="pCorrection" hidden>
+          <h2>Tableau des événements (professeur)</h2>
+          <p class="discret">Valeurs vraies à la longueur d'onde choisie, distances calculées avec l'IOR réglé, pertes vues dans le sens de mesure.</p>
+          <div class="tableau-defile"><table id="tableEvenements"></table></div>
+        </section>
+
+        <details class="panneau aide" id="aide">
+          <summary>Lire une trace OTDR</summary>
+          <ul>
+            <li><b>Pente régulière</b> : la rétrodiffusion de la fibre. Sa pente est l'affaiblissement linéique (dB/km) : A et B sur une partie droite, loin des événements.</li>
+            <li><b>Pic puis marche</b> : événement réfléchissant (connecteur, épissure mécanique). La hauteur du pic dépend de la réflectance, la marche est la perte.</li>
+            <li><b>Marche sans pic</b> : épissure par fusion, courbure, coupleur. Une courbure perd beaucoup plus à 1550 nm qu'à 1310 nm.</li>
+            <li><b>Grand pic puis bruit</b> : fin de fibre (connecteur ouvert). Une cassure franche réfléchit peu.</li>
+            <li><b>Mesurer une distance</b> : C et D au <i>début</i> de la montée de chaque événement.</li>
+            <li><b>Mesurer une perte</b> : A juste avant l'événement, B juste après la zone perturbée (pic, traîne). Perte = niveau A − niveau B.</li>
+            <li><b>Zone morte</b> : une impulsion large masque ce qui suit un événement sur sa longueur (≈ 10 m pour 100 ns). Impulsion courte = précision, longue = portée.</li>
+            <li><b>Bruit</b> : un moyennage plus long et une impulsion plus large réduisent le bruit.</li>
+            <li><b>Fantôme</b> : pic sans perte situé à une distance double d'un événement très réfléchissant.</li>
+            <li><b>IOR</b> : un indice mal réglé fausse toutes les distances.</li>
+          </ul>
+        </details>
+      </aside>
+    </main>
+
+    <a id="telecharger" hidden></a>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
