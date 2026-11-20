@@ -1,7 +1,7 @@
 /**
  * SimuOTDR — interface : façade de l'appareil, acquisition, curseurs, zoom, exercices.
  */
-import { FIBRES, preparerLien, calculerTrace, bruiter, enDb, sigmaBruit, bilan, valeurAttendue, tolerance, P_SAT } from './modele.js';
+import { FIBRES, LONGUEURS_ONDE, fibreDe, preparerLien, calculerTrace, bruiter, enDb, sigmaBruit, bilan, valeurAttendue, tolerance, P_SAT } from './modele.js';
 import { BIBLIOTHEQUE, liaisonAleatoire } from './bibliotheque.js';
 import { dessinerEcran, niveau, LOGIQUE, G, SOFT, APERCU, versDistance, versPixelX, versPixelY, LIBELLES_TOUCHES } from './ecran.js';
 import { dessinerSchema } from './schema.js';
@@ -17,6 +17,7 @@ const LETTRES = ['A', 'B', 'C', 'D'];
 const etat = {
   scenario: null,
   sens: 'direct',
+  fibre: 'SM', // type de fibre mesuré : suit la longueur d'onde choisie
   lien: null,
   reg: { lambda: 1310, impulsion: 10, portee: 2000, moyennage: 30, ior: 1.4677 },
   trace: null,
@@ -177,7 +178,7 @@ function majApercu() {
 function reconstruire({ garderCurseurs = true, garderVue = false } = {}) {
   arreter();
   const ancienne = etat.trace;
-  etat.lien = preparerLien(etat.scenario, etat.sens);
+  etat.lien = preparerLien(etat.scenario, etat.sens, etat.fibre);
   etat.trace = calculerTrace(etat.lien, etat.reg);
   etat.y = new Float32Array(etat.trace.N);
   etat.mesure = false;
@@ -612,9 +613,21 @@ function remplirSelect(sel, valeurs, libelle, valeur) {
   sel.value = String(valeur);
 }
 
+/** Types de fibre dans lesquels la liaison choisie existe. */
+const fibresPossibles = () => etat.scenario.fibres ?? [etat.scenario.fibre];
+
+/** Valeur de la liste la plus proche (en rapport) d'une valeur donnée. */
+const plusProche = (liste, v) => liste.reduce((a, b) => (Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a));
+
 function remplirReglages() {
-  const f = FIBRES[etat.scenario.fibre];
-  remplirSelect($('rLambda'), Object.keys(f.lambdas).map(Number), (v) => `${v} nm`, etat.reg.lambda);
+  const f = FIBRES[etat.fibre];
+  const sel = $('rLambda');
+  remplirSelect(sel, LONGUEURS_ONDE, (v) => `${v} nm (${FIBRES[fibreDe(v)].court === 'MM' ? 'multimode' : 'monomode'})`, etat.reg.lambda);
+  for (const o of sel.options) {
+    const possible = fibresPossibles().includes(fibreDe(Number(o.value)));
+    o.disabled = !possible;
+    if (!possible) o.textContent += ' — pas sur cette liaison';
+  }
   remplirSelect($('rImpulsion'), f.impulsions, impulsion, etat.reg.impulsion);
   remplirSelect($('rPortee'), f.portees, portee, etat.reg.portee);
   remplirSelect($('rMoyennage'), MOYENNAGES, duree, etat.reg.moyennage);
@@ -645,6 +658,7 @@ function chargerScenario(sc) {
   document.querySelector('input[name="sens"][value="direct"]').checked = true;
   $('sensZone').hidden = sc.bidirectionnel === false;
   $('nouvelle').hidden = sc.id !== 'aleatoire';
+  etat.fibre = sc.fibre;
   const f = FIBRES[sc.fibre];
   etat.reg = { ...sc.defauts, ior: f.lambdas[sc.defauts.lambda].ior };
   $('description').textContent = sc.description;
@@ -660,17 +674,24 @@ function dessinerSchemaLien() {
 }
 
 function changerReglage() {
-  const f = FIBRES[etat.scenario.fibre];
   const lambda = Number($('rLambda').value);
   if (lambda !== etat.reg.lambda) {
     etat.reg.lambda = lambda;
-    etat.reg.ior = f.lambdas[lambda].ior; // l'OTDR mémorise un IOR par longueur d'onde
-    $('rIor').value = nombre(etat.reg.ior, 4);
+    const fibre = fibreDe(lambda);
+    if (fibre !== etat.fibre) {
+      // Passage au port multimode (850/1300 nm) ou monomode (1310/1550 nm) : même liaison, autre fibre
+      etat.fibre = fibre;
+      const f = FIBRES[fibre];
+      $('rImpulsion').value = String(plusProche(f.impulsions, Number($('rImpulsion').value)));
+      $('rPortee').value = String(plusProche(f.portees, Number($('rPortee').value)));
+    }
+    etat.reg.ior = FIBRES[fibre].lambdas[lambda].ior; // l'OTDR mémorise un IOR par longueur d'onde
   }
   etat.reg.impulsion = Number($('rImpulsion').value);
   const ancienne = etat.reg.portee;
   etat.reg.portee = Number($('rPortee').value);
   etat.reg.moyennage = Number($('rMoyennage').value);
+  remplirReglages(); // listes d'impulsions et de portées propres au port choisi
   reconstruire({ garderVue: ancienne === etat.reg.portee });
   if (ancienne !== etat.reg.portee) vueComplete();
   $('mesurer').classList.add('attention');
@@ -690,7 +711,7 @@ $('rIor').addEventListener('change', () => {
   $('mesurer').classList.add('attention');
 });
 $('iorFibre').addEventListener('click', () => {
-  etat.reg.ior = FIBRES[etat.scenario.fibre].lambdas[etat.reg.lambda].ior;
+  etat.reg.ior = FIBRES[etat.fibre].lambdas[etat.reg.lambda].ior;
   $('rIor').value = nombre(etat.reg.ior, 4);
   reconstruire({ garderVue: true });
   $('mesurer').classList.add('attention');
@@ -710,7 +731,7 @@ const choix = $('choixScenario');
 BIBLIOTHEQUE.forEach((sc, i) => {
   const o = document.createElement('option');
   o.value = sc.id;
-  o.textContent = `${i + 1}. ${sc.titre} — ${FIBRES[sc.fibre].court}`;
+  o.textContent = `${i + 1}. ${sc.titre} — ${(sc.fibres ?? [sc.fibre]).map((f) => FIBRES[f].court).join(' / ')}`;
   choix.append(o);
 });
 const oAlea = document.createElement('option');

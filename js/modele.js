@@ -42,7 +42,6 @@ export const FIBRES = {
     lambdas: {
       1310: { alpha: 0.33, bs: -79.4, ior: 1.4677, courbure: 1 },
       1550: { alpha: 0.19, bs: -81.7, ior: 1.4682, courbure: 4 },
-      1625: { alpha: 0.21, bs: -82.4, ior: 1.4686, courbure: 8 },
     },
     impulsions: [3, 10, 30, 100, 300, 1000, 3000, 10000, 20000],
     portees: [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000],
@@ -84,12 +83,21 @@ export function perteEvenement(ev, lam) {
   return ev.perte ?? 0;
 }
 
+/** Longueurs d'onde de l'appareil (OTDR quadruple : port multimode et port monomode). */
+export const LONGUEURS_ONDE = [850, 1300, 1310, 1550];
+
+/** Type de fibre mesuré à une longueur d'onde. */
+export function fibreDe(lambda) {
+  return Object.keys(FIBRES).find((f) => FIBRES[f].lambdas[lambda]);
+}
+
 /**
  * Transforme un scénario de la bibliothèque en liaison mesurable depuis l'une de ses extrémités.
  * `sens` : 'direct' (depuis l'origine) ou 'inverse' (depuis l'extrémité).
+ * `fibre` : 'SM' ou 'MM' pour une liaison qui existe dans les deux versions (sinon celle du scénario).
  * Retourne les tronçons (z0, z1 en mètres réels) et les événements ponctuels (z).
  */
-export function preparerLien(scenario, sens = 'direct') {
+export function preparerLien(scenario, sens = 'direct', fibre = scenario.fibre) {
   const els = scenario.elements.slice();
   const fin = els[els.length - 1].type === 'fin' ? els.pop() : { type: 'fin', nom: 'Fin de fibre', refl: null };
   if (sens === 'inverse') els.reverse();
@@ -106,8 +114,8 @@ export function preparerLien(scenario, sens = 'direct') {
   }
   evenements.push({ ...fin, type: 'fin', z });
   return {
-    fibre: scenario.fibre,
-    refl0: scenario.refl0 ?? FIBRES[scenario.fibre].refl0,
+    fibre,
+    refl0: scenario.refl0 ?? FIBRES[fibre].refl0,
     segments,
     evenements,
     longueur: z,

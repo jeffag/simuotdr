@@ -2,6 +2,8 @@
  * Bibliothèque de liaisons à mesurer.
  *
  * Chaque scénario décrit la liaison depuis le port de l'OTDR :
+ * `fibres` : types de fibre dans lesquels la liaison existe (850/1300 nm = MM, 1310/1550 nm = SM) ;
+ * à défaut, seulement `fibre`.
  *   - éléments à longueur : { type: 'bobine' | 'fibre', nom, longueur (m), bs? (écart de rétrodiffusion, dB) }
  *   - événements ponctuels : 'connecteur' { perte, refl }, 'epissure' { perte }, 'mecanique' { perte, refl },
  *     'courbure' { perte à la 1re longueur d'onde }, 'coupleur' { perte }, 'fin' { refl ou null }
@@ -12,6 +14,7 @@
 export const BIBLIOTHEQUE = [
   {
     id: 'cours',
+    fibres: ['SM', 'MM'], // mesurable aux 4 longueurs d'onde
     titre: 'Liaison du cours (BA + liaison + BF)',
     fibre: 'SM',
     cotes: true,
@@ -38,6 +41,7 @@ export const BIBLIOTHEQUE = [
   },
   {
     id: 'campus',
+    fibres: ['SM', 'MM'], // mesurable aux 4 longueurs d'onde
     titre: 'Liaison inter-bâtiments monomode (2,4 km)',
     fibre: 'SM',
     cotes: true,
@@ -134,6 +138,7 @@ export const BIBLIOTHEQUE = [
   },
   {
     id: 'coupure',
+    fibres: ['SM', 'MM'], // mesurable aux 4 longueurs d'onde
     titre: 'Recherche de coupure (dérangement)',
     fibre: 'SM',
     cotes: false,
@@ -187,6 +192,7 @@ export const BIBLIOTHEQUE = [
   },
   {
     id: 'fantome',
+    fibres: ['SM', 'MM'], // mesurable aux 4 longueurs d'onde
     titre: 'Réflexion fantôme (écho)',
     fibre: 'SM',
     cotes: true,
@@ -290,6 +296,7 @@ export function liaisonAleatoire() {
     id: 'aleatoire',
     titre: 'Exercice : liaison inconnue (tirée au hasard)',
     fibre: mm ? 'MM' : 'SM',
+    fibres: ['SM', 'MM'],
     cotes: false,
     description:
       `Liaison ${mm ? 'multimode' : 'monomode'} inconnue, avec bobine amorce et bobine de fin. Choisissez des réglages ` +

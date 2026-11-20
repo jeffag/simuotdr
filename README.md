@@ -22,7 +22,8 @@ Les traces ne sont pas des images : elles sont **calculées** pour chaque régla
   récepteur et traîne après une forte réflexion (zones mortes).
 - Largeur d'impulsion : événements proches confondus, transitions étalées sur la longueur de l'impulsion.
 - Bruit : il diminue avec l'impulsion et le temps de moyennage (dynamique) ; mode temps réel bruité.
-- Longueurs d'onde : 1310 / 1550 / 1625 nm (monomode), 850 / 1300 nm (multimode) ; les courbures
+- OTDR quadruple : 850 / 1300 nm (port multimode) et 1310 / 1550 nm (port monomode). Les liaisons 1, 2, 5, 7
+  et 9 existent dans les deux types de fibre : la longueur d'onde choisie décide de la fibre mesurée. Les courbures
   perdent beaucoup plus aux grandes longueurs d'onde.
 - Indice de groupe (IOR) : un indice mal réglé fausse les distances.
 - Gain apparent entre deux fibres de rétrodiffusion différente ; mesure dans les deux sens.
