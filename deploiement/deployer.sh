@@ -4,8 +4,8 @@
 # À lancer depuis Git Bash, à la racine du projet :
 #   bash deploiement/deployer.sh
 #
-# Ce qui est envoyé : la dernière version validée (commit) du dépôt git, sans le dossier deploiement/
-# ni les fichiers .git*. Le script refuse de partir s'il reste des modifications non validées,
+# Ce qui est envoyé : la dernière version validée (commit) du dépôt git, limitée au dossier
+# html/ (le site tel qu'il est servi). Le script refuse de partir s'il reste des modifications non validées,
 # pour que le serveur et GitHub servent toujours la même version.
 # (Pas de construction : le site est en HTML/JS/CSS directement servis.)
 #
@@ -41,7 +41,7 @@ echo "2/4 Archive…"
 TRAVAIL=$(mktemp -d)
 trap 'rm -rf "$TRAVAIL"' EXIT
 # git archive : propriétaire root dans l'archive, uniquement les fichiers suivis par git
-git archive --format=tar.gz -o "$TRAVAIL/simuotdr.tgz" HEAD -- . ':!deploiement' ':!.gitignore' ':!.gitattributes'
+git archive --format=tar.gz -o "$TRAVAIL/simuotdr.tgz" HEAD:html
 
 echo "3/4 Envoi vers le nœud puis le LXC $CTID…"
 scp -i "$CLE" -o BatchMode=yes -q "$TRAVAIL/simuotdr.tgz" "$NOEUD:/tmp/simuotdr.tgz"

@@ -7,6 +7,7 @@ Site statique en HTML/CSS/JavaScript (modules ES), sans construction ni dépenda
 Les fichiers doivent être servis par un serveur web (les modules ne se chargent pas en `file://`) :
 
 ```bash
+cd html
 python -m http.server 8765
 ```
 
@@ -42,13 +43,24 @@ Les traces ne sont pas des images : elles sont **calculées** pour chaque régla
 8. Gain apparent : mesure dans les deux sens
 9. Exercice : liaison tirée au hasard
 
-Ajouter une liaison : `js/bibliotheque.js` (le format est décrit en tête du fichier).
+Ajouter une liaison : `html/js/bibliotheque.js` (le format est décrit en tête du fichier).
 
 ## Organisation
 
-- `js/modele.js` — physique de l'OTDR (sans DOM) : calcul de la trace, bruit, bilan des événements, corrections.
-- `js/bibliotheque.js` — liaisons et questions.
-- `js/ecran.js` — dessin de l'écran de l'appareil (canvas 800 × 600 logique).
-- `js/schema.js` — schéma de la liaison.
-- `js/app.js` — façade, molette, zoom, curseurs, acquisition, exercices.
-- `deploiement/deployer.sh` — mise à jour sur le serveur nginx de la salle (comme SimuOscillo).
+Le dépôt reprend la structure de `/var/www/simuotdr/` sur SRV-WEB-CIEL (7.22.0.20, Apache) :
+
+```
+html/    ->  /var/www/simuotdr/html/   DocumentRoot du vhost simuotdr.eetaae.fr (contenu copié tel quel)
+logs/    ->  /var/www/simuotdr/logs/   error.log et access.log d'Apache (vide dans le dépôt)
+```
+
+Mettre à jour le serveur = remplacer le contenu de `html/` par celui du dépôt (propriétaire `www-data`).
+
+- `html/index.html`, `html/css/style.css`, `html/icons/` — page, apparence, icône.
+- `html/js/modele.js` — physique de l'OTDR (sans DOM) : calcul de la trace, bruit, bilan des événements, corrections.
+- `html/js/bibliotheque.js` — liaisons et questions.
+- `html/js/ecran.js` — dessin de l'écran de l'appareil (canvas 800 × 600 logique).
+- `html/js/schema.js` — schéma de la liaison.
+- `html/js/app.js` — façade, molette, zoom, curseurs, acquisition, exercices.
+- `deploiement/deployer.sh` — mise à jour sur le serveur nginx du labo (comme SimuOscillo).
+- `deploiement/deployer-ciel.sh` — copie de `html/` sur SRV-WEB-CIEL (à lancer seulement sur demande).
