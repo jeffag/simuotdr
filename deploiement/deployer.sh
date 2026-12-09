@@ -41,7 +41,7 @@ echo "2/4 Archive…"
 TRAVAIL=$(mktemp -d)
 trap 'rm -rf "$TRAVAIL"' EXIT
 # git archive : propriétaire root dans l'archive, uniquement les fichiers suivis par git
-git archive --format=tar.gz -o "$TRAVAIL/simuotdr.tgz" HEAD:html
+git -c core.autocrlf=false archive --format=tar.gz -o "$TRAVAIL/simuotdr.tgz" HEAD:html
 
 echo "3/4 Envoi vers le nœud puis le LXC $CTID…"
 scp -i "$CLE" -o BatchMode=yes -q "$TRAVAIL/simuotdr.tgz" "$NOEUD:/tmp/simuotdr.tgz"
