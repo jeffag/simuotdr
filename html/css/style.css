@@ -712,7 +712,7 @@ body {
   gap: 6px;
   padding: 8px 14px;
   border-radius: 10px;
-  font: 600 13px/1 inherit;
+  font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1;
   color: #e6edf7;
   text-decoration: none;
   white-space: nowrap;
