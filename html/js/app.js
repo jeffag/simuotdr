@@ -575,24 +575,58 @@ document.addEventListener('keydown', (e) => {
   if (traite) e.preventDefault();
 });
 
-/* ---- mise à l'échelle de l'appareil selon la largeur disponible */
+/* ---- mise à l'échelle de l'appareil : il remplit la largeur ET la hauteur de la fenêtre (pleine page) */
 const LARGEUR_APPAREIL = 1060;
 const HAUTEUR_APPAREIL = 650;
+const CORDON = 46; // place au-dessus de l'appareil pour le cordon jaune du port optique
 let echelleAppareil = 1;
-let largeurPrecedente = 0;
+let taillePrecedente = '';
 function adapterEchelle() {
   const zone = $('echelle');
+  const scene = $('scene');
   const l = zone.clientWidth;
-  if (l === largeurPrecedente) return; // la hauteur change à cause de nous : rien à refaire
-  largeurPrecedente = l;
-  echelleAppareil = Math.min(1.35, (l - 14) / (LARGEUR_APPAREIL + 14));
-  // Décalage vertical : place pour le cordon jaune qui sort du port optique
-  const haut = 46 * echelleAppareil;
-  $('appareil').style.transform = `translate(12px, ${haut}px) scale(${echelleAppareil})`;
+  // Hauteur disponible : la fenêtre moins la barre du haut (sauf en plein écran), les marges de la scène
+  // et la ligne des raccourcis
+  const plein = document.fullscreenElement === scene;
+  const style = getComputedStyle(scene);
+  const h =
+    innerHeight -
+    (plein ? 0 : $('barre').offsetHeight) -
+    parseFloat(style.paddingTop) -
+    parseFloat(style.paddingBottom) -
+    $('sousScene').offsetHeight;
+  const cle = `${l}x${h}`;
+  if (cle === taillePrecedente) return; // la hauteur de la zone change à cause de nous : rien à refaire
+  taillePrecedente = cle;
+  const parLargeur = (l - 14) / (LARGEUR_APPAREIL + 14);
+  // En hauteur, l'appareil ne descend pas sous 60 % de la largeur disponible (fenêtres très basses : on défile)
+  const parHauteur = Math.max(h, 300) / (HAUTEUR_APPAREIL + CORDON + 4);
+  echelleAppareil = Math.min(1.8, parLargeur, Math.max(parHauteur, parLargeur * 0.6));
+  const x = Math.max(0, (l - (LARGEUR_APPAREIL + 14) * echelleAppareil) / 2);
+  const haut = CORDON * echelleAppareil;
+  $('appareil').style.transform = `translate(${x + 12 * echelleAppareil}px, ${haut}px) scale(${echelleAppareil})`;
   zone.style.height = `${HAUTEUR_APPAREIL * echelleAppareil + haut + 4}px`;
   ajusterCanvas();
 }
 new ResizeObserver(adapterEchelle).observe($('echelle'));
+addEventListener('resize', adapterEchelle);
+document.addEventListener('fullscreenchange', adapterEchelle);
+
+/* ---- barre du haut : plein écran et résumé de la mesure */
+$('pleinEcran').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else $('scene').requestFullscreen?.().catch(() => {});
+});
+document.addEventListener('fullscreenchange', () => {
+  $('pleinEcran').textContent = document.fullscreenElement ? '✕ Quitter le plein écran' : '⛶ Plein écran';
+});
+
+function majPuces() {
+  $('pLiaison').textContent = etat.scenario.titre.replace(/\s*\(.*$/, '').replace(/^Exercice : /, '');
+  $('pLambda').textContent = `${etat.reg.lambda} nm ${etat.lien.fibre === 'MM' ? 'MM' : 'SM'}`;
+  $('pImpulsion').textContent = impulsion(etat.reg.impulsion);
+  $('pPortee').textContent = portee(etat.reg.portee);
+}
 
 function enregistrerImage() {
   const lien = $('telecharger');
@@ -635,6 +669,7 @@ function remplirReglages() {
 }
 
 function majInfos() {
+  majPuces();
   const t = etat.trace;
   const f = FIBRES[etat.lien.fibre];
   const lam = f.lambdas[etat.reg.lambda];

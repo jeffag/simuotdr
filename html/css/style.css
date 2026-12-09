@@ -29,45 +29,7 @@ body {
   font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
-.entete {
-  text-align: center;
-  padding: 14px 16px 4px;
-}
-
-.entete h1 {
-  margin: 0;
-  font-size: clamp(30px, 5vw, 46px);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #17346f;
-}
-
-.entete p {
-  margin: 4px 0 0;
-  color: var(--discret);
-}
-
-.page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  padding: 12px 16px 32px;
-  max-width: 1720px;
-  margin: 0 auto;
-}
-
-@media (min-width: 1380px) {
-  .page {
-    grid-template-columns: minmax(0, 1fr) 400px;
-    align-items: start;
-  }
-}
-
 /* ---------------------------------------------------------------- appareil */
-.zone-appareil {
-  min-width: 0;
-}
-
 .echelle {
   position: relative;
   width: 100%;
@@ -393,26 +355,6 @@ body {
   box-shadow: 0 2px 0 #15171a;
 }
 
-.aide-rapide {
-  margin: 8px 4px 0;
-  font-size: 13px;
-  color: var(--discret);
-}
-
-/* ---------------------------------------------------------------- panneaux */
-.panneaux {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
-
-@media (min-width: 900px) and (max-width: 1379px) {
-  .panneaux {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-}
-
 .panneau {
   background: var(--carte);
   border: 1px solid var(--bord);
@@ -653,4 +595,401 @@ th {
   font-size: 14px;
   display: grid;
   gap: 6px;
+}
+
+/* =================================================================
+   Mise en page : appareil en pleine page sur une scène sombre,
+   contexte et relevés de mesures en cartes en dessous
+   ================================================================= */
+:root {
+  --barre-h: 64px;
+  --scene-1: #0b111c;
+  --scene-2: #16233a;
+  --accent: #38bdf8;
+  --accent-2: #f5c518;
+  --fond: #f3f5f9;
+  --bord: #e3e8f0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--barre-h);
+}
+
+body {
+  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+/* ---------------------------------------------------------------- barre */
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--barre-h);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  background: rgba(11, 17, 28, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  color: #e6edf7;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.logo img {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+
+.logo b {
+  display: block;
+  font-size: 19px;
+  letter-spacing: 0.01em;
+}
+
+.logo span {
+  display: block;
+  font-size: 12px;
+  color: #8b9bb4;
+  white-space: nowrap;
+}
+
+.puces {
+  display: flex;
+  gap: 8px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.puce {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.puce i {
+  font-style: normal;
+  color: #8b9bb4;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.puce b {
+  color: #fff;
+  font-weight: 600;
+}
+
+.puce:first-child b {
+  color: var(--accent-2);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.bouton-barre {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font: 600 13px/1 inherit;
+  color: #e6edf7;
+  text-decoration: none;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+.bouton-barre:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.bouton-barre.plein {
+  background: var(--accent);
+  color: #062033;
+  border-color: transparent;
+}
+
+.bouton-barre.plein:hover {
+  background: #7dd3fc;
+}
+
+/* ---------------------------------------------------------------- scène */
+.scene {
+  position: relative;
+  padding: 18px 24px 12px;
+  overflow: hidden; /* l'appareil est réduit par transform : sa taille d'origine ne doit pas élargir la page */
+  background:
+    radial-gradient(1200px 600px at 50% 38%, rgba(56, 189, 248, 0.16), transparent 70%),
+    linear-gradient(180deg, var(--scene-2), var(--scene-1));
+}
+
+.scene:fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: auto;
+}
+
+.scene .appareil {
+  box-shadow:
+    0 40px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 2px 0 rgba(255, 255, 255, 0.18);
+}
+
+.sous-scene {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 8px;
+  color: #8b9bb4;
+  font-size: 13px;
+}
+
+.raccourcis {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.raccourcis kbd {
+  font: 600 11px/1 inherit;
+  color: #dbe6f5;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom-width: 2px;
+}
+
+.defiler {
+  color: #dbe6f5;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  white-space: nowrap;
+}
+
+.defiler:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.scene:fullscreen .defiler {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- sections */
+.sections {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 40px 24px 60px;
+}
+
+.titre-section h2 {
+  margin: 0;
+  font-size: 26px;
+  color: #0f1b2e;
+  letter-spacing: -0.01em;
+}
+
+.titre-section p {
+  margin: 6px 0 24px;
+  color: var(--discret);
+}
+
+.grille {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+}
+
+.carte {
+  border: 1px solid var(--bord);
+  border-radius: 16px;
+  padding: 20px 22px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 8px 24px rgba(16, 24, 40, 0.06);
+}
+
+.c-liaison {
+  grid-column: span 5;
+}
+
+.c-reglages,
+.c-exo {
+  grid-column: span 7;
+}
+
+.c-aide {
+  grid-column: span 5;
+}
+
+.c-prof {
+  grid-column: span 12;
+}
+
+.carte h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 17px;
+  color: #0f1b2e;
+}
+
+.carte h2 small {
+  font-size: 11px;
+  color: #8b9bb4;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #e8f4fd;
+  color: #0b6fa4;
+  font-size: 13px;
+}
+
+.c-aide summary {
+  font-weight: 700;
+  font-size: 17px;
+  color: #0f1b2e;
+  cursor: pointer;
+}
+
+.c-aide ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: #3b4658;
+  font-size: 14px;
+}
+
+.c-aide li {
+  margin: 6px 0;
+}
+
+.reglages {
+  gap: 12px 16px;
+}
+
+.btn.principal {
+  border-radius: 10px;
+  padding: 10px 18px;
+}
+
+.schema {
+  border-radius: 12px;
+}
+
+/* Relevés : une ligne par question (numéro, intitulé, saisie) */
+.questions {
+  list-style: none;
+  padding-left: 0;
+  gap: 0;
+  counter-reset: question;
+}
+
+.questions li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--bord);
+}
+
+.questions li::before {
+  counter-increment: question;
+  content: counter(question) '.';
+  color: var(--discret);
+  font-weight: 600;
+}
+
+.questions .saisie {
+  margin: 0;
+  justify-content: flex-end;
+}
+
+.questions .unite {
+  min-width: 3.2em;
+}
+
+/* ---------------------------------------------------------------- écrans moyens et petits */
+@media (max-width: 1100px) {
+  .carte {
+    grid-column: 1 / -1 !important;
+  }
+
+  .puces {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .barre {
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .logo span,
+  .bouton-barre.lien {
+    display: none;
+  }
+
+  .scene {
+    padding: 10px 6px 8px;
+  }
+
+  .sous-scene {
+    display: none;
+  }
+
+  .sections {
+    padding: 24px 12px 40px;
+  }
+
+  .questions li {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+
+  .questions .saisie {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
 }

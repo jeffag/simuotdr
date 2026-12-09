@@ -5,20 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SimuOTDR</title>
     <meta name="description" content="Réflectomètre optique (OTDR) virtuel pour apprendre à lire et mesurer une trace de fibre optique (Bac Pro CIEL)." />
-    <meta name="theme-color" content="#1d3f8e" />
+    <meta name="theme-color" content="#0b111c" />
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body>
-    <header class="entete">
-      <h1>SimuOTDR</h1>
-      <p>Réflectomètre optique virtuel : lire une trace, mesurer des distances (curseurs C et D) et des pertes (curseurs A et B)</p>
+    <header class="barre" id="barre">
+      <div class="logo"><img src="./icons/icon.svg" alt="" /><div><b>SimuOTDR</b><span>Réflectomètre optique virtuel · Bac Pro CIEL</span></div></div>
+      <div class="puces" aria-label="État de la mesure">
+        <span class="puce"><i>Liaison</i><b id="pLiaison">—</b></span>
+        <span class="puce"><i>λ</i><b id="pLambda">—</b></span>
+        <span class="puce"><i>Impulsion</i><b id="pImpulsion">—</b></span>
+        <span class="puce"><i>Portée</i><b id="pPortee">—</b></span>
+      </div>
+      <nav class="actions">
+        <a class="bouton-barre lien" href="#mesures">Contexte et mesures <span aria-hidden="true">↓</span></a>
+        <button type="button" class="bouton-barre plein" id="pleinEcran" title="Afficher l'appareil en plein écran">⛶ Plein écran</button>
+      </nav>
     </header>
 
-    <main class="page">
-      <!-- ============================================================ Appareil -->
-      <section class="zone-appareil" aria-label="Réflectomètre optique">
-        <div class="echelle" id="echelle">
+    <section class="scene" id="scene" aria-label="Réflectomètre optique">
+      <div class="echelle" id="echelle">
           <div class="appareil" id="appareil">
             <div class="pare-choc gauche"></div>
             <div class="pare-choc droite"></div>
@@ -77,18 +84,23 @@
             </div>
           </div>
         </div>
-        <p class="aide-rapide">
-          <b>Molette</b> (glisser en tournant, ou roulette de la souris sur l'écran) : déplace le curseur actif ·
-          <b>F1–F4</b> ou <b>ENTER</b> : choisir le curseur · <b>ZOOM ±</b> : zoom autour du curseur ·
-          <b>F5</b> : vue complète · <b>▲▼</b> : décaler la vue · glisser sur l'écran : déplacer un curseur ou la vue.
-          Clavier : ← → (Maj = fin), + −, Entrée, A B C D, Origine.
+      <div class="sous-scene" id="sousScene">
+        <p class="raccourcis" title="Molette : glisser en tournant, ou roulette de la souris sur l'écran. Glisser sur l'écran : déplacer un curseur ou la vue. Clavier : ← → (Maj = fin), + −, Entrée, A B C D, Origine.">
+          <kbd>Molette</kbd> déplacer le curseur <kbd>F1–F4</kbd> choisir A B C D <kbd>ZOOM ±</kbd> zoomer
+          <kbd>F5</kbd> vue complète <kbd>▲▼</kbd> décaler la vue <kbd>← → + −</kbd> clavier
         </p>
-      </section>
+        <a class="defiler" href="#mesures">Contexte et relevés <span aria-hidden="true">⌄</span></a>
+      </div>
+    </section>
 
-      <!-- ============================================================ Panneaux -->
-      <aside class="panneaux">
-        <section class="panneau">
-          <h2>Bibliothèque de liaisons</h2>
+    <main class="sections" id="mesures">
+      <div class="titre-section">
+        <h2>Contexte et relevés de mesures</h2>
+        <p>Choisissez la liaison, réglez l’acquisition, puis relevez vos mesures avec les curseurs.</p>
+      </div>
+      <div class="grille">
+        <section class="panneau carte c-liaison">
+          <h2><span class="num">1</span>Liaison à mesurer</h2>
           <select id="choixScenario" aria-label="Liaison à mesurer"></select>
           <button type="button" id="nouvelle" class="btn" hidden>Nouvelle liaison</button>
           <p id="description" class="description"></p>
@@ -100,9 +112,8 @@
             <label><input type="radio" name="sens" value="inverse" /> extrémité → origine</label>
           </div>
         </section>
-
-        <section class="panneau" id="pReglages">
-          <h2>Réglages de l'acquisition (SETUP)</h2>
+        <section class="panneau carte c-reglages" id="pReglages">
+          <h2><span class="num">2</span>Réglages de l’acquisition <small>SETUP</small></h2>
           <div class="reglages">
             <label>Longueur d'onde <select id="rLambda"></select></label>
             <label>Largeur d'impulsion <select id="rImpulsion"></select></label>
@@ -115,9 +126,8 @@
           <p class="info-reglages" id="infoReglages"></p>
           <button type="button" class="btn principal" id="mesurer">▶ Lancer la mesure (AVG)</button>
         </section>
-
-        <section class="panneau">
-          <h2>Exercice</h2>
+        <section class="panneau carte c-exo">
+          <h2><span class="num">3</span>Relevés de mesures</h2>
           <p class="discret">Mesurez sur la trace puis saisissez vos résultats (virgule acceptée).</p>
           <ol class="questions" id="questions"></ol>
           <div class="rangee-btn">
@@ -125,14 +135,7 @@
             <span id="score" class="score"></span>
           </div>
         </section>
-
-        <section class="panneau" id="pCorrection" hidden>
-          <h2>Tableau des événements (professeur)</h2>
-          <p class="discret">Valeurs vraies à la longueur d'onde choisie, distances calculées avec l'IOR réglé, pertes vues dans le sens de mesure.</p>
-          <div class="tableau-defile"><table id="tableEvenements"></table></div>
-        </section>
-
-        <details class="panneau aide" id="aide">
+        <details class="panneau carte c-aide aide" id="aide" open>
           <summary>Lire une trace OTDR</summary>
           <ul>
             <li><b>Pente régulière</b> : la rétrodiffusion de la fibre. Sa pente est l'affaiblissement linéique (dB/km) : A et B sur une partie droite, loin des événements.</li>
@@ -147,7 +150,12 @@
             <li><b>IOR</b> : un indice mal réglé fausse toutes les distances.</li>
           </ul>
         </details>
-      </aside>
+        <section class="panneau carte c-prof" id="pCorrection" hidden>
+          <h2><span class="num">P</span>Tableau des événements (professeur)</h2>
+          <p class="discret">Valeurs vraies à la longueur d'onde choisie, distances calculées avec l'IOR réglé, pertes vues dans le sens de mesure.</p>
+          <div class="tableau-defile"><table id="tableEvenements"></table></div>
+        </section>
+      </div>
     </main>
 
     <a id="telecharger" hidden></a>
