@@ -621,6 +621,24 @@ document.addEventListener('fullscreenchange', () => {
   $('pleinEcran').textContent = document.fullscreenElement ? '✕ Quitter le plein écran' : '⛶ Plein écran';
 });
 
+/* ---- thème clair / sombre (le choix est mémorisé, sinon on suit l'appareil) */
+function appliquerTheme(t) {
+  document.documentElement.dataset.theme = t;
+  dessinerSchemaLien();
+}
+$('theme').addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'sombre' ? 'clair' : 'sombre';
+  try {
+    localStorage.setItem('theme', t);
+  } catch {
+    /* stockage indisponible : le choix vaut pour la page */
+  }
+  appliquerTheme(t);
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  if (!localStorage.getItem('theme')) appliquerTheme(e.matches ? 'sombre' : 'clair');
+});
+
 function majPuces() {
   $('pLiaison').textContent = etat.scenario.titre.replace(/\s*\(.*$/, '').replace(/^Exercice : /, '');
   $('pLambda').textContent = `${etat.reg.lambda} nm ${etat.lien.fibre === 'MM' ? 'MM' : 'SM'}`;

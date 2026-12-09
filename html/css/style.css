@@ -997,3 +997,45 @@ body {
 /* Logo : « Simu » en blanc, « OTDR » en jaune (gaine de la fibre monomode) */
 .logo b { color: #fff; }
 .logo em { font-style: normal; color: #f0c828; }
+
+
+/* =================================================================
+   Thème sombre : cartes, formulaires et tableau assombris ;
+   l'appareil et son écran gardent leur aspect réel
+   ================================================================= */
+.bouton-barre.theme { width: 40px; justify-content: center; font-size: 16px; padding: 7px 0; }
+[data-theme='sombre'] .ic-soleil, :root:not([data-theme='sombre']) .ic-lune { display: none; }
+
+[data-theme='sombre'] {
+  --texte: #dbe4ee;
+  --discret: #93a1b3;
+  --bord: rgba(255, 255, 255, 0.09);
+  --fond: #0e141f;
+  --carte: #151d2a;
+  --bleu: #3b82f6;
+  --vert: #4ade80;
+  --rouge: #f87171;
+  color-scheme: dark;
+}
+[data-theme='sombre'] .carte,
+[data-theme='sombre'] .panneau { background: var(--carte); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
+[data-theme='sombre'] .titre-section h2,
+[data-theme='sombre'] .carte h2,
+[data-theme='sombre'] .c-aide summary,
+[data-theme='sombre'] .aide summary,
+[data-theme='sombre'] .panneau h2 { color: #f1f5f9; }
+[data-theme='sombre'] .num { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
+[data-theme='sombre'] .c-aide ul,
+[data-theme='sombre'] .aide ul { color: #b6c2d1; }
+[data-theme='sombre'] select,
+[data-theme='sombre'] input[type='text'] { background: #0f1622; border-color: #334155; color: var(--texte); }
+[data-theme='sombre'] .btn { background: #222c3c; border-color: #3a4a62; color: #dbe4ee; }
+[data-theme='sombre'] .btn:hover { background: #2b3648; }
+[data-theme='sombre'] .btn.principal { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+[data-theme='sombre'] .btn.principal:hover { background: #2563eb; }
+[data-theme='sombre'] .schema { background: #0f1622; border-color: #263244; }
+[data-theme='sombre'] th { background: #1e2838; color: #b6c2d1; }
+[data-theme='sombre'] th,
+[data-theme='sombre'] td { border-bottom-color: #263244; }
+[data-theme='sombre'] .questions .attendu { color: #fbbf24; }
+[data-theme='sombre'] .reglages label { color: #b6c2d1; }

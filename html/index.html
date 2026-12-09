@@ -8,6 +8,12 @@
     <meta name="theme-color" content="#0b111c" />
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
     <link rel="stylesheet" href="./css/style.css" />
+    <script>
+      // Thème choisi (mémorisé), sinon celui de l'appareil
+      document.documentElement.dataset.theme =
+        localStorage.getItem('theme') ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair');
+    </script>
   </head>
   <body>
     <header class="barre" id="barre">
@@ -19,6 +25,7 @@
         <span class="puce"><i>Portée</i><b id="pPortee">—</b></span>
       </div>
       <nav class="actions">
+        <button type="button" class="bouton-barre theme" id="theme" title="Basculer entre le mode clair et le mode sombre" aria-label="Mode clair ou sombre"><span class="ic-soleil">☀</span><span class="ic-lune">☾</span></button>
         <a class="bouton-barre lien" href="#mesures">Contexte et mesures <span aria-hidden="true">↓</span></a>
         <button type="button" class="bouton-barre plein" id="pleinEcran" title="Afficher l'appareil en plein écran">⛶ Plein écran</button>
       </nav>
