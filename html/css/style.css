@@ -993,3 +993,7 @@ body {
     justify-content: flex-start;
   }
 }
+
+/* Logo : « Simu » en blanc, « OTDR » en jaune (gaine de la fibre monomode) */
+.logo b { color: #fff; }
+.logo em { font-style: normal; color: #f0c828; }
